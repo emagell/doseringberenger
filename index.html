@@ -3,44 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Doseringsberegner</title>
 
 <style>
+
 *{
     box-sizing:border-box;
     margin:0;
     padding:0;
-    font-family:Arial,sans-serif;
+    font-family:Arial, sans-serif;
 }
 
 body{
     background:#f4f6f8;
-    padding:20px;
+    padding:15px;
 }
 
 .container{
-    max-width:500px;
+    max-width:600px;
     margin:auto;
+}
+
+.card{
     background:white;
     padding:20px;
+    margin-bottom:20px;
     border-radius:15px;
-    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
 }
 
 h1{
     text-align:center;
-    margin-bottom:20px;
     color:#2c3e50;
+    margin-bottom:20px;
+}
+
+h2{
+    margin-bottom:15px;
+    color:#34495e;
 }
 
 label{
     display:block;
-    margin-top:15px;
+    margin-top:12px;
     margin-bottom:5px;
     font-weight:bold;
 }
 
-input{
+input,
+select{
     width:100%;
     padding:12px;
     border:1px solid #ccc;
@@ -50,13 +62,13 @@ input{
 
 button{
     width:100%;
-    margin-top:20px;
     padding:15px;
+    margin-top:15px;
     border:none;
-    border-radius:8px;
     background:#3498db;
     color:white;
     font-size:18px;
+    border-radius:8px;
     cursor:pointer;
 }
 
@@ -65,62 +77,191 @@ button:hover{
 }
 
 .result{
-    margin-top:20px;
-    background:#ecf0f1;
+    margin-top:15px;
     padding:15px;
+    background:#ecf0f1;
     border-radius:8px;
     text-align:center;
     font-size:18px;
 }
 
-.result strong{
-    color:#2c3e50;
+.footer{
+    text-align:center;
+    color:#888;
+    margin-top:20px;
 }
+
 </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Doseringsberegner</h1>
 
-    <label>Dosering (dl)</label>
-    <input type="number" id="middel" step="0.01" placeholder="f.eks. 1.5">
+<h1>Doseringsberegner</h1>
 
-    <label>Til hvor mange liter vand?</label>
-    <input type="number" id="basisLiter" step="0.01" placeholder="f.eks. 4">
+<!-- DOSERINGS BEREGNER -->
 
-    <label>Hvor mange liter vand har du?</label>
-    <input type="number" id="aktuelLiter" step="0.01" placeholder="f.eks. 2">
+<div class="card">
 
-    <button onclick="beregn()">Omregn</button>
+<h2>Dosering efter forhold</h2>
 
-    <div class="result" id="resultat">
-        Indtast oplysninger og tryk Omregn.
-    </div>
+<label>Middel</label>
+<input type="number" id="middel" step="0.01" placeholder="F.eks. 1.5">
+
+<label>Enhed</label>
+<select id="enhed">
+<option value="ml">ml</option>
+<option value="dl">dl</option>
+</select>
+
+<label>Til hvor mange liter vand?</label>
+<input type="number" id="basisLiter" step="0.01" placeholder="F.eks. 4">
+
+<label>Hvor mange liter vand har du?</label>
+<input type="number" id="aktuelLiter" step="0.01" placeholder="F.eks. 2">
+
+<button onclick="beregnDosering()">
+Omregn dosering
+</button>
+
+<div class="result" id="resultatDosering">
+
+Indtast oplysninger og tryk Omregn.
+
+</div>
+
+</div>
+
+<!-- PROCENT BEREGNER -->
+
+<div class="card">
+
+<h2>Procentdosering</h2>
+
+<label>Procent (%)</label>
+<input type="number" id="procent" step="0.01" placeholder="F.eks. 0.5">
+
+<label>Liter vand</label>
+<input type="number" id="literProcent" step="0.01" placeholder="F.eks. 5">
+
+<button onclick="beregnProcent()">
+Beregn procentdosering
+</button>
+
+<div class="result" id="resultatProcent">
+
+Indtast oplysninger og tryk Beregn.
+
+</div>
+
+</div>
+
+<div class="footer">
+
+Rengøringsdosering • ml • dl • %
+
+</div>
+
 </div>
 
 <script>
-function beregn() {
 
-    const middel = parseFloat(document.getElementById('middel').value);
-    const basisLiter = parseFloat(document.getElementById('basisLiter').value);
-    const aktuelLiter = parseFloat(document.getElementById('aktuelLiter').value);
+// DOSERING EFTER FORHOLD
 
-    if (!middel || !basisLiter || !aktuelLiter) {
-        document.getElementById('resultat').innerHTML =
-            "Udfyld alle felter.";
-        return;
-    }
+function beregnDosering(){
 
-    const nyDoseringDl = (middel / basisLiter) * aktuelLiter;
-    const nyDoseringMl = nyDoseringDl * 100;
+let middel = parseFloat(
+document.getElementById("middel").value
+);
 
-    document.getElementById('resultat').innerHTML = `
-        <strong>Du skal bruge:</strong><br><br>
-        ${nyDoseringDl.toFixed(2)} dl<br>
-        ${nyDoseringMl.toFixed(0)} ml
-    `;
+let enhed =
+document.getElementById("enhed").value;
+
+let basisLiter = parseFloat(
+document.getElementById("basisLiter").value
+);
+
+let aktuelLiter = parseFloat(
+document.getElementById("aktuelLiter").value
+);
+
+if(
+isNaN(middel) ||
+isNaN(basisLiter) ||
+isNaN(aktuelLiter)
+){
+document.getElementById("resultatDosering").innerHTML =
+"Udfyld alle felter.";
+return;
 }
+
+let middelMl;
+
+if(enhed === "dl"){
+middelMl = middel * 100;
+}else{
+middelMl = middel;
+}
+
+let resultatMl =
+(middelMl / basisLiter) * aktuelLiter;
+
+let resultatDl =
+resultatMl / 100;
+
+document.getElementById("resultatDosering").innerHTML =
+
+`
+<strong>Du skal bruge:</strong>
+<br><br>
+
+${resultatMl.toFixed(1)} ml
+<br>
+
+${resultatDl.toFixed(2)} dl
+`;
+
+}
+
+// PROCENTDOSERING
+
+function beregnProcent(){
+
+let procent = parseFloat(
+document.getElementById("procent").value
+);
+
+let liter = parseFloat(
+document.getElementById("literProcent").value
+);
+
+if(
+isNaN(procent) ||
+isNaN(liter)
+){
+document.getElementById("resultatProcent").innerHTML =
+"Udfyld alle felter.";
+return;
+}
+
+let ml = (procent / 100) * (liter * 1000);
+
+let dl = ml / 100;
+
+document.getElementById("resultatProcent").innerHTML =
+
+`
+<strong>Du skal bruge:</strong>
+<br><br>
+
+${ml.toFixed(1)} ml
+<br>
+
+${dl.toFixed(2)} dl
+`;
+
+}
+
 </script>
 
 </body>
