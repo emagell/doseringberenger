@@ -3,25 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Doseringsberegner</title>
 
 <style>
-
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    font-family:Arial,sans-serif;
-}
-
 body{
+    font-family: Arial, sans-serif;
     background:#f4f6f8;
     padding:15px;
-}
-
-.container{
-    max-width:600px;
+    max-width:700px;
     margin:auto;
 }
 
@@ -29,67 +18,54 @@ body{
     background:white;
     padding:20px;
     margin-bottom:20px;
-    border-radius:15px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
 }
 
 h1{
     text-align:center;
-    margin-bottom:20px;
-    color:#2c3e50;
 }
 
 h2{
-    margin-bottom:15px;
-    color:#34495e;
+    margin-top:0;
 }
 
 label{
     display:block;
     margin-top:10px;
-    margin-bottom:5px;
-    font-weight:bold;
 }
 
-input,
-select{
+input, select{
     width:100%;
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:8px;
-    font-size:16px;
+    padding:10px;
+    margin-top:5px;
+    box-sizing:border-box;
 }
 
 button{
     width:100%;
-    padding:15px;
+    padding:12px;
     margin-top:15px;
+    background:#0078d7;
+    color:white;
     border:none;
     border-radius:8px;
-    background:#3498db;
-    color:white;
-    font-size:18px;
     cursor:pointer;
 }
 
 button:hover{
-    background:#2980b9;
+    background:#005ea6;
 }
 
-.result{
+.resultat{
     margin-top:15px;
     padding:15px;
-    background:#ecf0f1;
+    background:#f0f0f0;
     border-radius:8px;
-    text-align:center;
-    font-size:18px;
 }
-
 </style>
 </head>
 <body>
-
-<div class="container">
 
 <h1>Doseringsberegner</h1>
 
@@ -100,25 +76,25 @@ button:hover{
 <h2>Dosering efter forhold</h2>
 
 <label>Mængde middel</label>
-<input type="number" id="middel" step="0.01">
+<input type="number" id="middel" step="0.01" placeholder="1.5">
 
 <label>Enhed</label>
-<select id="enhed">
+<select id="middelEnhed">
     <option value="ml">ml</option>
     <option value="dl">dl</option>
 </select>
 
 <label>Til hvor mange liter vand?</label>
-<input type="number" id="basisLiter" step="0.01">
+<input type="number" id="literOriginal" step="0.01" placeholder="4">
 
 <label>Hvor mange liter vand har du?</label>
-<input type="number" id="aktuelLiter" step="0.01">
+<input type="number" id="literNy" step="0.01" placeholder="2">
 
 <button onclick="beregnDosering()">
-Omregn dosering
+Beregn dosering
 </button>
 
-<div class="result" id="resultatDosering">
+<div class="resultat" id="doseringResultat">
 Indtast oplysninger.
 </div>
 
@@ -131,16 +107,16 @@ Indtast oplysninger.
 <h2>Procentdosering</h2>
 
 <label>Procent (%)</label>
-<input type="number" id="procent" step="0.01">
+<input type="number" id="procent" step="0.01" placeholder="0.5">
 
 <label>Liter vand</label>
-<input type="number" id="literProcent" step="0.01">
+<input type="number" id="procentLiter" step="0.01" placeholder="5">
 
 <button onclick="beregnProcent()">
-Beregn procent
+Beregn procentdosering
 </button>
 
-<div class="result" id="resultatProcent">
+<div class="resultat" id="procentResultat">
 Indtast oplysninger.
 </div>
 
@@ -156,115 +132,103 @@ Indtast oplysninger.
 <input type="number" id="omregnerVaerdi" step="0.01">
 
 <label>Fra</label>
-<select id="fraEnhed">
-    <option value="ml">Milliliter (ml)</option>
-    <option value="dl">Deciliter (dl)</option>
-    <option value="l">Liter (L)</option>
+<select id="fra">
+    <option value="ml">ml</option>
+    <option value="dl">dl</option>
+    <option value="l">liter</option>
 </select>
 
 <label>Til</label>
-<select id="tilEnhed">
-    <option value="ml">Milliliter (ml)</option>
-    <option value="dl">Deciliter (dl)</option>
-    <option value="l">Liter (L)</option>
+<select id="til">
+    <option value="ml">ml</option>
+    <option value="dl">dl</option>
+    <option value="l">liter</option>
 </select>
 
-<button onclick="omregnEnheder()">
+<button onclick="omregn()">
 Omregn
 </button>
 
-<div class="result" id="resultatOmregner">
+<div class="resultat" id="omregnerResultat">
 Indtast oplysninger.
-</div>
-
 </div>
 
 </div>
 
 <script>
 
-// DOSERING
-
 function beregnDosering(){
 
     let middel =
-    parseFloat(document.getElementById('middel').value);
+        parseFloat(document.getElementById("middel").value);
 
     let enhed =
-    document.getElementById('enhed').value;
+        document.getElementById("middelEnhed").value;
 
-    let basisLiter =
-    parseFloat(document.getElementById('basisLiter').value);
+    let literOriginal =
+        parseFloat(document.getElementById("literOriginal").value);
 
-    let aktuelLiter =
-    parseFloat(document.getElementById('aktuelLiter').value);
+    let literNy =
+        parseFloat(document.getElementById("literNy").value);
 
-    if(isNaN(middel) || isNaN(basisLiter) || isNaN(aktuelLiter)){
+    if(isNaN(middel) || isNaN(literOriginal) || isNaN(literNy)){
         return;
     }
 
-    let middelMl;
+    let ml;
 
     if(enhed === "dl"){
-        middelMl = middel * 100;
-    }else{
-        middelMl = middel;
+        ml = middel * 100;
+    } else {
+        ml = middel;
     }
 
-    let resultatMl =
-    (middelMl / basisLiter) * aktuelLiter;
+    let nytMl =
+        (ml / literOriginal) * literNy;
 
-    let resultatDl =
-    resultatMl / 100;
+    let nytDl =
+        nytMl / 100;
 
-    document.getElementById('resultatDosering').innerHTML =
-    "<strong>Du skal bruge:</strong><br><br>"
-    + resultatMl.toFixed(1)
-    + " ml<br>"
-    + resultatDl.toFixed(2)
-    + " dl";
+    document.getElementById("doseringResultat").innerHTML =
+        "<strong>Du skal bruge:</strong><br><br>" +
+        nytMl.toFixed(1) + " ml<br>" +
+        nytDl.toFixed(2) + " dl";
 }
-
-// PROCENT
 
 function beregnProcent(){
 
     let procent =
-    parseFloat(document.getElementById('procent').value);
+        parseFloat(document.getElementById("procent").value);
 
     let liter =
-    parseFloat(document.getElementById('literProcent').value);
+        parseFloat(document.getElementById("procentLiter").value);
 
     if(isNaN(procent) || isNaN(liter)){
         return;
     }
 
     let ml =
-    (procent / 100) * (liter * 1000);
+        (procent / 100) * (liter * 1000);
 
     let dl =
-    ml / 100;
+        ml / 100;
 
-    document.getElementById('resultatProcent').innerHTML =
-    "<strong>Du skal bruge:</strong><br><br>"
-    + ml.toFixed(1)
-    + " ml<br>"
-    + dl.toFixed(2)
-    + " dl";
+    document.getElementById("procentResultat").innerHTML =
+        "<strong>Du skal bruge:</strong><br><br>" +
+        ml.toFixed(1) + " ml<br>" +
+        dl.toFixed(2) + " dl";
 }
 
-// OMREGNER
-
-function omregnEnheder(){
+function omregn(){
 
     let vaerdi =
-    parseFloat(document.getElementById('omregnerVaerdi').value);
+        parseFloat(document.getElementById("omregnerVaerdi").value);
 
     let fra =
-    document.getElementById('fraEnhed').value;
+        document.getElementById("fra").value;
 
     let til =
-    document.getElementById('tilEnhed').value;
+        document.getElementById("til").value;
 
     if(isNaN(vaerdi)){
         return;
@@ -294,11 +258,11 @@ function omregnEnheder(){
         resultat = ml / 1000;
     }
 
-    document.getElementById('resultatOmregner').innerHTML =
-    "<strong>Resultat:</strong><br><br>"
-    + resultat.toFixed(2)
-    + " "
-    + til;
+    document.getElementById("omregnerResultat").innerHTML =
+        "<strong>Resultat:</strong><br><br>" +
+        resultat.toFixed(2) +
+        " " +
+        til;
 }
 
 </script>
