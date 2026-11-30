@@ -1,268 +1,53 @@
-<!DOCTYPE html>
-<html lang="da">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+function omregnEnheder(){
 
-<title>Doseringsberegner</title>
+let værdi =
+parseFloat(document.getElementById('omregnerVærdi').value);
 
-<style>
+let fra =
+document.getElementById('fraEnhed').value;
 
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    font-family:Arial, sans-serif;
+let til =
+document.getElementById('tilEnhed').value;
+
+if(isNaN(værdi)){
+    document.getElementById('resultatOmregner').innerHTML =
+    "Indtast en værdi.";
+    return;
 }
 
-body{
-    background:#f4f6f8;
-    padding:15px;
+let ml;
+
+// Konverter til ml først
+
+if(fra === "ml"){
+    ml = værdi;
+}
+else if(fra === "dl"){
+    ml = værdi * 100;
+}
+else{
+    ml = værdi * 1000;
 }
 
-.container{
-    max-width:600px;
-    margin:auto;
+// Konverter fra ml til ønsket enhed
+
+let resultat;
+
+if(til === "ml"){
+    resultat = ml;
+}
+else if(til === "dl"){
+    resultat = ml / 100;
+}
+else{
+    resultat = ml / 1000;
 }
 
-.card{
-    background:white;
-    padding:20px;
-    margin-bottom:20px;
-    border-radius:15px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.1);
-}
-
-h1{
-    text-align:center;
-    color:#2c3e50;
-    margin-bottom:20px;
-}
-
-h2{
-    margin-bottom:15px;
-    color:#34495e;
-}
-
-label{
-    display:block;
-    margin-top:12px;
-    margin-bottom:5px;
-    font-weight:bold;
-}
-
-input,
-select{
-    width:100%;
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:8px;
-    font-size:16px;
-}
-
-button{
-    width:100%;
-    padding:15px;
-    margin-top:15px;
-    border:none;
-    background:#3498db;
-    color:white;
-    font-size:18px;
-    border-radius:8px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#2980b9;
-}
-
-.result{
-    margin-top:15px;
-    padding:15px;
-    background:#ecf0f1;
-    border-radius:8px;
-    text-align:center;
-    font-size:18px;
-}
-
-.footer{
-    text-align:center;
-    color:#888;
-    margin-top:20px;
-}
-
-</style>
-</head>
-<body>
-
-<div class="container">
-
-<h1>Doseringsberegner</h1>
-
-<!-- DOSERINGS BEREGNER -->
-
-<div class="card">
-
-<h2>Dosering efter forhold</h2>
-
-<label>Middel</label>
-<input type="number" id="middel" step="0.01" placeholder="F.eks. 1.5">
-
-<label>Enhed</label>
-<select id="enhed">
-<option value="ml">ml</option>
-<option value="dl">dl</option>
-</select>
-
-<label>Til hvor mange liter vand?</label>
-<input type="number" id="basisLiter" step="0.01" placeholder="F.eks. 4">
-
-<label>Hvor mange liter vand har du?</label>
-<input type="number" id="aktuelLiter" step="0.01" placeholder="F.eks. 2">
-
-<button onclick="beregnDosering()">
-Omregn dosering
-</button>
-
-<div class="result" id="resultatDosering">
-
-Indtast oplysninger og tryk Omregn.
-
-</div>
-
-</div>
-
-<!-- PROCENT BEREGNER -->
-
-<div class="card">
-
-<h2>Procentdosering</h2>
-
-<label>Procent (%)</label>
-<input type="number" id="procent" step="0.01" placeholder="F.eks. 0.5">
-
-<label>Liter vand</label>
-<input type="number" id="literProcent" step="0.01" placeholder="F.eks. 5">
-
-<button onclick="beregnProcent()">
-Beregn procentdosering
-</button>
-
-<div class="result" id="resultatProcent">
-
-Indtast oplysninger og tryk Beregn.
-
-</div>
-
-</div>
-
-<div class="footer">
-
-Rengøringsdosering • ml • dl • %
-
-</div>
-
-</div>
-
-<script>
-
-// DOSERING EFTER FORHOLD
-
-function beregnDosering(){
-
-let middel = parseFloat(
-document.getElementById("middel").value
-);
-
-let enhed =
-document.getElementById("enhed").value;
-
-let basisLiter = parseFloat(
-document.getElementById("basisLiter").value
-);
-
-let aktuelLiter = parseFloat(
-document.getElementById("aktuelLiter").value
-);
-
-if(
-isNaN(middel) ||
-isNaN(basisLiter) ||
-isNaN(aktuelLiter)
-){
-document.getElementById("resultatDosering").innerHTML =
-"Udfyld alle felter.";
-return;
-}
-
-let middelMl;
-
-if(enhed === "dl"){
-middelMl = middel * 100;
-}else{
-middelMl = middel;
-}
-
-let resultatMl =
-(middelMl / basisLiter) * aktuelLiter;
-
-let resultatDl =
-resultatMl / 100;
-
-document.getElementById("resultatDosering").innerHTML =
-
+document.getElementById('resultatOmregner').innerHTML =
 `
-<strong>Du skal bruge:</strong>
+<strong>Resultat:</strong>
 <br><br>
-
-${resultatMl.toFixed(1)} ml
-<br>
-
-${resultatDl.toFixed(2)} dl
+${resultat.toFixed(2)} ${til}
 `;
 
 }
-
-// PROCENTDOSERING
-
-function beregnProcent(){
-
-let procent = parseFloat(
-document.getElementById("procent").value
-);
-
-let liter = parseFloat(
-document.getElementById("literProcent").value
-);
-
-if(
-isNaN(procent) ||
-isNaN(liter)
-){
-document.getElementById("resultatProcent").innerHTML =
-"Udfyld alle felter.";
-return;
-}
-
-let ml = (procent / 100) * (liter * 1000);
-
-let dl = ml / 100;
-
-document.getElementById("resultatProcent").innerHTML =
-
-`
-<strong>Du skal bruge:</strong>
-<br><br>
-
-${ml.toFixed(1)} ml
-<br>
-
-${dl.toFixed(2)} dl
-`;
-
-}
-
-</script>
-
-</body>
-</html>
